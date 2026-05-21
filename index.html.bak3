@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🌏 世界观监工台</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; display: flex; height: 100vh; background: #1a1a2e; color: #e0e0e0; }
+#sidebar { width: 300px; min-width: 300px; background: #16213e; border-right: 1px solid #0f3460; overflow-y: auto; padding: 16px 0; user-select: none; }
+#sidebar h2 { padding: 8px 20px 16px; font-size: 18px; color: #e94560; border-bottom: 1px solid #0f3460; margin-bottom: 8px; }
+.tree-item { padding: 5px 10px 5px calc(10px + var(--depth, 0) * 16px); cursor: pointer; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .15s; }
+.tree-item:hover { background: #0f3460; }
+.tree-item.active { background: #e94560; color: #fff; }
+.tree-item.folder { color: #ffd700; font-weight: 600; }
+.tree-item.secret { color: #888; font-style: italic; }
+.tree-item .enc { color: #53a8b6; font-size: 11px; margin-right: 4px; }
+.tree-folder-content { display: none; }
+.tree-folder-content.open { display: block; }
+#main { flex: 1; overflow-y: auto; padding: 32px 48px; max-width: 900px; }
+#content { line-height: 1.8; }
+#content h1 { color: #e94560; border-bottom: 2px solid #0f3460; padding-bottom: 8px; margin: 24px 0 16px; }
+#content h2 { color: #ffd700; margin: 20px 0 12px; }
+#content h3 { color: #53a8b6; margin: 16px 0 8px; }
+#content table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 13px; }
+#content th, #content td { border: 1px solid #0f3460; padding: 6px 10px; text-align: left; }
+#content th { background: #16213e; color: #e94560; }
+#content td { background: #1a1a2e; }
+#content a { color: #53a8b6; text-decoration: none; }
+#content a:hover { text-decoration: underline; }
+#content code { background: #0f3460; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+#content blockquote { border-left: 3px solid #e94560; padding: 8px 16px; margin: 12px 0; background: #16213e; color: #aaa; }
+#refresh-btn { position: fixed; top: 16px; right: 24px; z-index: 100; background: #e94560; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-size: 14px; opacity: 0.8; transition: opacity .2s; }
+#refresh-btn:hover { opacity: 1; }
+.loading { color: #888; font-style: italic; }
+</style>
+</head>
+<body>
+<button id="refresh-btn" onclick="refreshCurrent()">🔄 刷新</button>
+<div id="sidebar">
+  <h2>🌏 世界观监工台</h2>
+  <div id="tree"></div>
+</div>
+<div id="main">
+  <div id="content"><p class="loading">← 点击左侧文件开始浏览</p></div>
+</div>
+<script>
+const BASE = '';
+
+const fileTree = {
+    name: "🌏 世界观",
+    type: "folder",
+    open: true,
+    children: [
+{
+        name: "World_Index.md",
+        type: "file",
+        path: "World_Name/World_Index.md"
+      },
+{
+        name: "World_Settings.md",
+        type: "file",
+        path: "World_Name/World_Settings.md"
+      },
+{
+        name: "World_Conflict.md",
+        type: "file",
+        path: "World_Name/World_Conflict.md"
+      },
+{
+        name: "00设_World_Lexicon.md",
+        type: "file",
+        path: "World_Name/00设_World_Lexicon.md",
+        enc: "00设"
+      },
+{
+        name: ".World_Secret.md",
+        type: "file",
+        path: "World_Name/.World_Secret.md",
+        secret: true
+      },
+{
+        name: "00_第九轮冲突_H78-H88.md",
+        type: "file",
+        path: "World_Name/00_第九轮冲突_H78-H88.md",
+        enc: "00"
+      },
+{
+        name: "World_Audit_Daily.md",
+        type: "file",
+        path: "World_Name/World_Audit_Daily.md"
+      },
+{
+        name: "📁 00人_世界人物/",
+        type: "folder",
+        children: [
+{
+            name: "📁 01_灵脉地震解读师/",
+            type: "folder",
+            children: [
+{
+                name: "00人01_灵脉地震解读师_Settings.md",
+                type: "file",
+                path: "World_Name/00人_世界人物/01_灵脉地震解读师/00人01_灵脉地震解读师_Settings.md",
+                enc: "00人01"
+              }
+            ]
+          }
+        ]
+      },
+{
+        name: "📁 Regions/",
+        type: "folder",
+        open: true,
+        children: [
+{
+            name: "01_Regions_Index.md",
+            type: "file",
+            path: "World_Name/Regions/01_Regions_Index.md",
+            enc: "01"
+          },
+{
+            name: "Regions_Settings.md",
+            type: "file",
+            path: "World_Name/Regions/Regions_Settings.md"
+          },
+{
+            name: "Regions_Conflict.md",
+            type: "file",
+            path: "World_Name/Regions/Regions_Conflict.md"
+          },
+{
+            name: "Regions设_Lexicon.md",
+            type: "file",
+            path: "World_Name/Regions/Regions设_Lexicon.md"
+          },
+{
+            name: ".Regions_Secret.md",
+            type: "file",
+            path: "World_Name/Regions/.Regions_Secret.md",
+            secret: true
+          },
+{
+            name: "📁 01_云鼎洲/",
+            type: "folder",
+            children: [
+{
+                name: "01_云鼎洲_Index.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01_云鼎洲_Index.md",
+                enc: "01"
+              },
+{
+                name: "01_云鼎洲_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01_云鼎洲_Settings.md",
+                enc: "01"
+              },
+{
+                name: "01_废管区_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01_废管区_Settings.md",
+                enc: "01"
+              },
+{
+                name: "01地01_五脉会内斗_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地01_五脉会内斗_Settings.md",
+                enc: "01地01"
+              },
+{
+                name: "01地02_期货交易所_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地02_期货交易所_Settings.md",
+                enc: "01地02"
+              },
+{
+                name: "01地03_灵管绿洲_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地03_灵管绿洲_Settings.md",
+                enc: "01地03"
+              },
+{
+                name: "01地04_守脉家族_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地04_守脉家族_Settings.md",
+                enc: "01地04"
+              },
+{
+                name: "01地05_绿洲临界效应_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地05_绿洲临界效应_Settings.md",
+                enc: "01地05"
+              },
+{
+                name: "01地06_灵气通胀梯度_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地06_灵气通胀梯度_Settings.md",
+                enc: "01地06"
+              },
+{
+                name: "01地07_灵脉投票暗战_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地07_灵脉投票暗战_Settings.md",
+                enc: "01地07"
+              },
+{
+                name: "01地08_五脉会_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地08_五脉会_Settings.md",
+                enc: "01地08"
+              },
+{
+                name: "01地09_灵脉投票_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地09_灵脉投票_Settings.md",
+                enc: "01地09"
+              },
+{
+                name: "01地10_灵管网络暗线_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地10_灵管网络暗线_Settings.md",
+                enc: "01地10"
+              },
+{
+                name: "01地11_城市框架_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地11_城市框架_Settings.md",
+                enc: "01地11"
+              },
+{
+                name: "01地12_灵气茶树与树汁致幻_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地12_灵气茶树与树汁致幻_Settings.md",
+                enc: "01地12"
+              },
+{
+                name: "01地14_灵滤塔工人生态_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地14_灵滤塔工人生态_Settings.md",
+                enc: "01地14"
+              },
+{
+                name: "01地15_守脉执行者灵脉进食循环_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地15_守脉执行者灵脉进食循环_Settings.md",
+                enc: "01地15"
+              },
+{
+                name: "01地16_灵脉热能与云鼎洲应用_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地16_灵脉热能与云鼎洲应用_Settings.md",
+                enc: "01地16"
+              },
+{
+                name: "01地17_热能独立能源网络_Settings.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01地17_热能独立能源网络_Settings.md",
+                enc: "01地17"
+              },
+{
+                name: "01_云鼎洲_Conflict.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01_云鼎洲_Conflict.md",
+                enc: "01"
+              },
+{
+                name: "01_云鼎洲_Conflict_三轮新增.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01_云鼎洲_Conflict_三轮新增.md",
+                enc: "01"
+              },
+{
+                name: "01_灵气茶树与树汁致幻_Conflict.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01_灵气茶树与树汁致幻_Conflict.md",
+                enc: "01"
+              },
+{
+                name: "01_灵滤塔工人生态_Conflict.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01_灵滤塔工人生态_Conflict.md",
+                enc: "01"
+              },
+{
+                name: "01设_云鼎洲_Lexicon.md",
+                type: "file",
+                path: "World_Name/Regions/01_云鼎洲/01设_云鼎洲_Lexicon.md",
+                enc: "01设"
+              },
+{
+                name: "📁 Characters/",
+                type: "folder",
+                open: true,
+                children: [
+{
+                    name: "01_Characters_Index.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/Characters/01_Characters_Index.md",
+                    enc: "01"
+                  },
+{
+                    name: "01人01_沈灵枢_InnerWorld_Settings.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/Characters/01人01_沈灵枢_InnerWorld_Settings.md",
+                    enc: "01人01"
+                  },
+{
+                    name: "01人01_沈灵枢_Settings.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/Characters/01人01_沈灵枢_Settings.md",
+                    enc: "01人01"
+                  },
+{
+                    name: "01人02_灵衡家族_Settings.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/Characters/01人02_灵衡家族_Settings.md",
+                    enc: "01人02"
+                  },
+{
+                    name: "01人03_老井_Settings.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/Characters/01人03_老井_Settings.md",
+                    enc: "01人03"
+                  },
+{
+                    name: "01人01_沈灵枢_Conflict.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/Characters/01人01_沈灵枢_Conflict.md",
+                    enc: "01人01"
+                  },
+{
+                    name: "📁 01人01_沈灵枢/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人01_沈灵枢_InnerWorld_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人01_沈灵枢/01人01_沈灵枢_InnerWorld_Settings.md",
+                        enc: "01人01"
+                      },
+{
+                        name: "01人01_沈灵枢_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人01_沈灵枢/01人01_沈灵枢_Settings.md",
+                        enc: "01人01"
+                      },
+{
+                        name: "01人01_沈灵枢_Conflict.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人01_沈灵枢/01人01_沈灵枢_Conflict.md",
+                        enc: "01人01"
+                      },
+{
+                        name: "📁 Abilities/",
+                        type: "folder",
+                        open: true,
+                        children: [
+{
+                            name: "01-00-01_Abilities_Index.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Characters/01人01_沈灵枢/Abilities/01-00-01_Abilities_Index.md",
+                            enc: "01-00-01"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人02_灵衡家族/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人02_灵衡家族_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人02_灵衡家族/01人02_灵衡家族_Settings.md",
+                        enc: "01人02"
+                      },
+{
+                        name: "📁 Abilities/",
+                        type: "folder",
+                        open: true,
+                        children: [
+{
+                            name: "01-00-02_Abilities_Index.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Characters/01人02_灵衡家族/Abilities/01-00-02_Abilities_Index.md",
+                            enc: "01-00-02"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  },
+{
+                    name: "📁 01人04_灵兽猎人/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人04_灵兽猎人_Index.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人04_灵兽猎人/01人04_灵兽猎人_Index.md",
+                        enc: "01人04"
+                      },
+{
+                        name: "01人04_灵兽猎人_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人04_灵兽猎人/01人04_灵兽猎人_Settings.md",
+                        enc: "01人04"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人05_五脉会/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人05_五脉会_Index.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人05_五脉会/01人05_五脉会_Index.md",
+                        enc: "01人05"
+                      },
+{
+                        name: "01人05_五脉会_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人05_五脉会/01人05_五脉会_Settings.md",
+                        enc: "01人05"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人06_守脉家族/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人06_守脉家族_Index.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人06_守脉家族/01人06_守脉家族_Index.md",
+                        enc: "01人06"
+                      },
+{
+                        name: "01人06_守脉家族_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人06_守脉家族/01人06_守脉家族_Settings.md",
+                        enc: "01人06"
+                      },
+{
+                        name: "01人06能01_误伤档案武器化_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人06_守脉家族/01人06能01_误伤档案武器化_Settings.md",
+                        enc: "01人06能01"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人07_断纹会/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人07_断纹会_Index.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人07_断纹会/01人07_断纹会_Index.md",
+                        enc: "01人07"
+                      },
+{
+                        name: "01人07_断纹会_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人07_断纹会/01人07_断纹会_Settings.md",
+                        enc: "01人07"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人08_灵骨雕刻师/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人08_灵骨雕刻师_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人08_灵骨雕刻师/01人08_灵骨雕刻师_Settings.md",
+                        enc: "01人08"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人09_灵气审计师/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人09_灵气审计师_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人09_灵气审计师/01人09_灵气审计师_Settings.md",
+                        enc: "01人09"
+                      }
+                    ]
+                  },
+                  },
+{
+                    name: "📁 01人11_焦渊/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人11_焦渊_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人11_焦渊/01人11_焦渊_Settings.md",
+                        enc: "01人11"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人12_秦碎/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人12_秦碎_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人12_秦碎/01人12_秦碎_Settings.md",
+                        enc: "01人12"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人13_苏沉渊/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人13_苏沉渊_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人13_苏沉渊/01人13_苏沉渊_Settings.md",
+                        enc: "01人13"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人14_络纱/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人14_络纱_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人14_络纱/01人14_络纱_Settings.md",
+                        enc: "01人14"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 01人15_鉴渊/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人15_鉴渊_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人15_鉴渊/01人15_鉴渊_Settings.md",
+                        enc: "01人15"
+                      }
+                    ]
+                  },
+                  },
+                  },
+{
+                    name: "📁 01人18_纪铭/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人18_纪铭_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人18_纪铭/01人18_纪铭_Settings.md",
+                        enc: "01人18"
+                      }
+                    ]
+                  },
+                  },
+                  },
+                  },
+{
+                    name: "📁 01人22_灵脉地震解读师/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01人22_灵脉地震解读师_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Characters/01人22_灵脉地震解读师/01人22_灵脉地震解读师_Settings.md",
+                        enc: "01人22"
+                      }
+                    ]
+                  },
+{
+                            name: "📁 01-01人05_老井/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人05_老井_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人05_老井/01-01人05_老井_Settings.md",
+                                enc: "01-01人05"
+                              }
+                            ]
+                          },
+                          {
+                            name: "📁 01-01人06_聂听泉/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人06_聂听泉_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人06_聂听泉/01-01人06_聂听泉_Settings.md",
+                                enc: "01-01人06"
+                              }
+                            ]
+                          },
+                          {
+                            name: "📁 01-01人07_焦渊/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人07_焦渊_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人07_焦渊/01-01人07_焦渊_Settings.md",
+                                enc: "01-01人07"
+                              }
+                            ]
+                          },
+                          {
+                            name: "📁 01-01人08_蚀咬者/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人08_蚀咬者_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人08_蚀咬者/01-01人08_蚀咬者_Settings.md",
+                                enc: "01-01人08"
+                              }
+                            ]
+                          },
+                          {
+                            name: "📁 01-01人09_陆焰/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人09_陆焰_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人09_陆焰/01-01人09_陆焰_Settings.md",
+                                enc: "01-01人09"
+                              }
+                            ]
+                          },
+                          {
+                            name: "📁 01-01人10_厄闻/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人10_厄闻_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人10_厄闻/01-01人10_厄闻_Settings.md",
+                                enc: "01-01人10"
+                              }
+                            ]
+                          },
+                          {
+                            name: "📁 01-01人11_暮声/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人11_暮声_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人11_暮声/01-01人11_暮声_Settings.md",
+                                enc: "01-01人11"
+                              },
+{
+                                name: "📁 Abilities/",
+                                type: "folder",
+                                open: true,
+                                children: [
+{
+                                    name: "01-21_Abilities_Index.md",
+                                    type: "file",
+                                    path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人11_暮声/Abilities/01-21_Abilities_Index.md",
+                                    enc: "01-21"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            name: "📁 质疑/",
+                            type: "folder",
+                            children: [
+{
+                                name: "质疑_Index.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Characters/质疑/质疑_Index.md"
+                      }
+                    ]
+                  }
+                ]
+              },
+{
+                name: "📁 Races/",
+                type: "folder",
+                children: [
+{
+                    name: "01_Races_Index.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/Races/01_Races_Index.md",
+                    enc: "01"
+                  },
+{
+                    name: "📁 01_铸灵族/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01-01_铸灵族_Index.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/01-01_铸灵族_Index.md",
+                        enc: "01-01"
+                      },
+{
+                        name: "01-01_铸灵族_SpiritualBeliefs_Index.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/01-01_铸灵族_SpiritualBeliefs_Index.md",
+                        enc: "01-01"
+                      },
+{
+                        name: "01-01_铸灵族_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/01-01_铸灵族_Settings.md",
+                        enc: "01-01"
+                      },
+{
+                        name: "01-01种01_信仰体系_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/01-01种01_信仰体系_Settings.md",
+                        enc: "01-01种01"
+                      },
+{
+                        name: "01-01种02_开纹礼_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/01-01种02_开纹礼_Settings.md",
+                        enc: "01-01种02"
+                      },
+{
+                        name: "01-01种02_开纹礼灵脉记忆铭刻_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/01-01种02_开纹礼灵脉记忆铭刻_Settings.md",
+                        enc: "01-01种02"
+                      },
+{
+                        name: "01-01种03_纹配与契约繁殖_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/01-01种03_纹配与契约繁殖_Settings.md",
+                        enc: "01-01种03"
+                      },
+{
+                        name: "01-01_铸灵族_Conflict.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/01-01_铸灵族_Conflict.md",
+                        enc: "01-01"
+                      },
+{
+                        name: "01-01设_铸灵族_Lexicon.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/01-01设_铸灵族_Lexicon.md",
+                        enc: "01-01设"
+                      },
+{
+                        name: ".01-01_铸灵族_Secret.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/.01-01_铸灵族_Secret.md",
+                        secret: true
+                      },
+{
+                        name: "📁 Abilities/",
+                        type: "folder",
+                        open: true,
+                        children: [
+{
+                            name: "01-01_Abilities_Index.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01_Abilities_Index.md",
+                            enc: "01-01"
+                          },
+{
+                            name: "01-01_能力_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01_能力_Settings.md",
+                            enc: "01-01"
+                          },
+{
+                            name: "01-01能01_灵脉共鸣采矿_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01能01_灵脉共鸣采矿_Settings.md",
+                            enc: "01-01能01"
+                          },
+{
+                            name: "01-01能01_灵脉化引导_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01能01_灵脉化引导_Settings.md",
+                            enc: "01-01能01"
+                          },
+{
+                            name: "01-01能02_灵管黑客技术_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01能02_灵管黑客技术_Settings.md",
+                            enc: "01-01能02"
+                          },
+{
+                            name: "01-01能03_纹退_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01能03_纹退_Settings.md",
+                            enc: "01-01能03"
+                          },
+{
+                            name: "01-01能04_灵脉共鸣采矿_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01能04_灵脉共鸣采矿_Settings.md",
+                            enc: "01-01能04"
+                          },
+{
+                            name: "01-01能05_锁频机制_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01能05_锁频机制_Settings.md",
+                            enc: "01-01能05"
+                          },
+{
+                            name: "01-01能06_存储腔过载_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01能06_存储腔过载_Settings.md",
+                            enc: "01-01能06"
+                          },
+{
+                            name: "01-01能07_灵脉反噬判定_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01能07_灵脉反噬判定_Settings.md",
+                            enc: "01-01能07"
+                          },
+{
+                            name: "01-01能08_脉听术_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01能08_脉听术_Settings.md",
+                            enc: "01-01能08"
+                          },
+{
+                            name: "01-01_能力_Conflict.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/01-01_能力_Conflict.md",
+                            enc: "01-01"
+                          },
+{
+                            name: ".01-01_能力_Secret.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/.01-01_能力_Secret.md",
+                            secret: true
+                          },
+{
+                            name: "📁 质疑/",
+                            type: "folder",
+                            children: [
+{
+                                name: "质疑_Index.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/质疑/质疑_Index.md"
+                              },
+{
+                                name: "质疑_链表.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Abilities/质疑/质疑_链表.md"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+{
+                        name: "📁 Characters/",
+                        type: "folder",
+                        open: true,
+                        children: [
+{
+                            name: "01-01_Characters_Index.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01_Characters_Index.md",
+                            enc: "01-01"
+                          },
+{
+                            name: "01-01人01_铸青澜_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人01_铸青澜_Settings.md",
+                            enc: "01-01人01"
+                          },
+{
+                            name: "01-01人02_断纹会_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人02_断纹会_Settings.md",
+                            enc: "01-01人02"
+                          },
+{
+                            name: "01-01人04_烛火_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人04_烛火_Settings.md",
+                            enc: "01-01人04"
+                          },
+{
+                            name: "01-01人01_铸青澜_Conflict.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人01_铸青澜_Conflict.md",
+                            enc: "01-01人01"
+                          },
+{
+                            name: "📁 01-01人01_铸青澜/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人01_铸青澜_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人01_铸青澜/01-01人01_铸青澜_Settings.md",
+                                enc: "01-01人01"
+                              },
+{
+                                name: "01-01人01_铸青澜_Conflict.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人01_铸青澜/01-01人01_铸青澜_Conflict.md",
+                                enc: "01-01人01"
+                              },
+{
+                                name: "📁 Abilities/",
+                                type: "folder",
+                                open: true,
+                                children: [
+{
+                                    name: "Abilities_Index.md",
+                                    type: "file",
+                                    path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人01_铸青澜/Abilities/Abilities_Index.md"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+{
+                            name: "📁 01-01人03_矿坑觉醒者/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人03_矿坑觉醒者_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人03_矿坑觉醒者/01-01人03_矿坑觉醒者_Settings.md",
+                                enc: "01-01人03"
+                              }
+                            ]
+                          },
+{
+                            name: "📁 01-01人04_烛火/",
+                            type: "folder",
+                            children: [
+{
+                                name: "01-01人04_烛火_Settings.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人04_烛火/01-01人04_烛火_Settings.md",
+                                enc: "01-01人04"
+                              },
+{
+                                name: "📁 Abilities/",
+                                type: "folder",
+                                open: true,
+                                children: [
+{
+                                    name: "Abilities_Index.md",
+                                    type: "file",
+                                    path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/01-01人04_烛火/Abilities/Abilities_Index.md"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+{
+                            name: "📁 质疑/",
+                            type: "folder",
+                            children: [
+{
+                                name: "质疑_Index.md",
+                                type: "file",
+                                path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/Characters/质疑/质疑_Index.md"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+{
+                        name: "📁 质疑/",
+                        type: "folder",
+                        children: [
+{
+                            name: "质疑_Index.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/质疑/质疑_Index.md"
+                          },
+{
+                            name: "质疑_链表.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/质疑/质疑_链表.md"
+                          },
+{
+                            name: "01-01疑01_能力机制.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/质疑/01-01疑01_能力机制.md",
+                            enc: "01-01疑01"
+                          },
+{
+                            name: "01-01疑02_文化信仰.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/质疑/01-01疑02_文化信仰.md",
+                            enc: "01-01疑02"
+                          },
+{
+                            name: "01-01疑03_社会结构.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/质疑/01-01疑03_社会结构.md",
+                            enc: "01-01疑03"
+                          },
+{
+                            name: "01-01疑04_人物.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/质疑/01-01疑04_人物.md",
+                            enc: "01-01疑04"
+                          },
+{
+                            name: "01-01疑05_仪式与传承.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/01_铸灵族/质疑/01-01疑05_仪式与传承.md",
+                            enc: "01-01疑05"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+{
+                    name: "📁 02_潮息族/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01-02_潮息族_Index.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/02_潮息族/01-02_潮息族_Index.md",
+                        enc: "01-02"
+                      },
+{
+                        name: "01-02_潮息族_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/02_潮息族/01-02_潮息族_Settings.md",
+                        enc: "01-02"
+                      },
+{
+                        name: "📁 Abilities/",
+                        type: "folder",
+                        open: true,
+                        children: [
+{
+                            name: "01-02_Abilities_Index.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/02_潮息族/Abilities/01-02_Abilities_Index.md",
+                            enc: "01-02"
+                          },
+{
+                            name: "01-02能01_灵息呼吸_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/02_潮息族/Abilities/01-02能01_灵息呼吸_Settings.md",
+                            enc: "01-02能01"
+                          }
+                        ]
+                      },
+{
+                        name: "📁 Characters/",
+                        type: "folder",
+                        open: true,
+                        children: [
+{
+                            name: "01-02_Characters_Index.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/02_潮息族/Characters/01-02_Characters_Index.md",
+                            enc: "01-02"
+                          }
+                        ]
+                      },
+                      {
+                        name: "📁 01-02人01_潮落/",
+                        type: "folder",
+                        children: [
+{
+                            name: "01-02人01_潮落_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/02_潮息族/Characters/01-02人01_潮落/01-02人01_潮落_Settings.md",
+                            enc: "01-02人01"
+                          }
+                        ]
+                      },
+                      {
+                        name: "📁 01-02人02_息鸣/",
+                        type: "folder",
+                        children: [
+{
+                            name: "01-02人02_息鸣_Settings.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/02_潮息族/Characters/01-02人02_息鸣/01-02人02_息鸣_Settings.md",
+                            enc: "01-02人02"
+                          }
+                        ]
+                      },
+                      {
+                        name: "📁 质疑/",
+                        type: "folder",
+                        children: [
+{
+                            name: "质疑_Index.md",
+                            type: "file",
+                            path: "World_Name/Regions/01_云鼎洲/Races/02_潮息族/质疑/质疑_Index.md"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+{
+                    name: "📁 03_铁鼻鼠/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01-03_铁鼻鼠_Index.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/03_铁鼻鼠/01-03_铁鼻鼠_Index.md",
+                        enc: "01-03"
+                      },
+{
+                        name: "01-03_铁鼻鼠_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/03_铁鼻鼠/01-03_铁鼻鼠_Settings.md",
+                        enc: "01-03"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 04_静兽/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01-04_静兽_Index.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/04_静兽/01-04_静兽_Index.md",
+                        enc: "01-04"
+                      },
+{
+                        name: "01-04_静兽_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/04_静兽/01-04_静兽_Settings.md",
+                        enc: "01-04"
+                      }
+                    ]
+                  },
+                  },
+{
+                    name: "📁 05_石喙鸟/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01-05_石喙鸟_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/05_石喙鸟/01-05_石喙鸟_Settings.md",
+                        enc: "01-05"
+                      }
+                    ]
+                  },
+                  },
+{
+                    name: "📁 06_灵管苔/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01-06_灵管苔_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/06_灵管苔/01-06_灵管苔_Settings.md",
+                        enc: "01-06"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 07_地脉菌/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01-07_地脉菌_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/07_地脉菌/01-07_地脉菌_Settings.md",
+                        enc: "01-07"
+                      }
+                    ]
+                  },
+                  },
+                  },
+{
+                    name: "📁 09_石喙鸟/",
+                    type: "folder",
+                    children: [
+{
+                        name: "00世23_石喙鸟_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/09_石喙鸟/00世23_石喙鸟_Settings.md",
+                        enc: "00世23"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 10_灵管苔/",
+                    type: "folder",
+                    children: [
+{
+                        name: "00世24_灵管苔_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/10_灵管苔/00世24_灵管苔_Settings.md",
+                        enc: "00世24"
+                      }
+                    ]
+                  },
+{
+                    name: "📁 11_地脉菌/",
+                    type: "folder",
+                    children: [
+{
+                        name: "00世29_地脉菌_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/11_地脉菌/00世29_地脉菌_Settings.md",
+                        enc: "00世29"
+                      }
+                    ]
+                  },
+                  },
+                  },
+                  },
+{
+                    name: "📁 15_蚀痕蛛/",
+                    type: "folder",
+                    children: [
+{
+                        name: "01-15_蚀痕蛛_Settings.md",
+                        type: "file",
+                        path: "World_Name/Regions/01_云鼎洲/Races/15_蚀痕蛛/01-15_蚀痕蛛_Settings.md",
+                        enc: "01-15"
+                      }
+                    ]
+                  }
+                ]
+              },
+{
+                name: "📁 质疑/",
+                type: "folder",
+                children: [
+{
+                    name: "01_质疑_Index.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01_质疑_Index.md",
+                    enc: "01"
+                  },
+{
+                    name: "01疑08_灵衡渊稳定谎言_Index.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑08_灵衡渊稳定谎言_Index.md",
+                    enc: "01疑08"
+                  },
+{
+                    name: "Q52_灵衡渊稳定谎言_Index.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/Q52_灵衡渊稳定谎言_Index.md"
+                  },
+{
+                    name: "质疑_Index_三轮.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/质疑_Index_三轮.md"
+                  },
+{
+                    name: "质疑_链表.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/质疑_链表.md"
+                  },
+{
+                    name: "01_Q118-Q122_城市框架质疑.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01_Q118-Q122_城市框架质疑.md",
+                    enc: "01"
+                  },
+{
+                    name: "01疑01_权力结构.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑01_权力结构.md",
+                    enc: "01疑01"
+                  },
+{
+                    name: "01疑02_蚀化与灵脉.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑02_蚀化与灵脉.md",
+                    enc: "01疑02"
+                  },
+{
+                    name: "01疑03_提纯产业.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑03_提纯产业.md",
+                    enc: "01疑03"
+                  },
+{
+                    name: "01疑04_灵管绿洲.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑04_灵管绿洲.md",
+                    enc: "01疑04"
+                  },
+{
+                    name: "01疑05_经济与博弈.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑05_经济与博弈.md",
+                    enc: "01疑05"
+                  },
+{
+                    name: "01疑06_地理与暗线.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑06_地理与暗线.md",
+                    enc: "01疑06"
+                  },
+{
+                    name: "01疑07_守脉与反噬.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑07_守脉与反噬.md",
+                    enc: "01疑07"
+                  },
+{
+                    name: "01疑08_灵衡渊稳定谎言_Q52.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑08_灵衡渊稳定谎言_Q52.md",
+                    enc: "01疑08"
+                  },
+{
+                    name: "01疑09_Q53-Q57_五脉会深层质疑.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑09_Q53-Q57_五脉会深层质疑.md",
+                    enc: "01疑09"
+                  },
+{
+                    name: "01疑10_Q58-Q66_第三轮质疑.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑10_Q58-Q66_第三轮质疑.md",
+                    enc: "01疑10"
+                  },
+{
+                    name: "01疑11_Q73-Q81_第五轮质疑.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/01疑11_Q73-Q81_第五轮质疑.md",
+                    enc: "01疑11"
+                  },
+{
+                    name: "Q52_灵衡渊稳定谎言.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/Q52_灵衡渊稳定谎言.md"
+                  },
+{
+                    name: "Q53-Q57_五脉会深层质疑.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/Q53-Q57_五脉会深层质疑.md"
+                  },
+{
+                    name: "Q58-Q66_第三轮质疑.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/Q58-Q66_第三轮质疑.md"
+                  },
+{
+                    name: "Q73-Q81_第五轮质疑.md",
+                    type: "file",
+                    path: "World_Name/Regions/01_云鼎洲/质疑/Q73-Q81_第五轮质疑.md"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+{
+        name: "📁 灵_灵修/",
+        type: "folder",
+        children: [
+{
+            name: "灵_Index.md",
+            type: "file",
+            path: "World_Name/灵_灵修/灵_Index.md"
+          },
+{
+            name: "00世06_灵修体系_Settings.md",
+            type: "file",
+            path: "World_Name/灵_灵修/00世06_灵修体系_Settings.md",
+            enc: "00世06"
+          },
+{
+            name: "00世09_蚀化双修_Settings.md",
+            type: "file",
+            path: "World_Name/灵_灵修/00世09_蚀化双修_Settings.md",
+            enc: "00世09"
+          },
+{
+            name: "00世40_灵修四阶铭刻能力_Settings.md",
+            type: "file",
+            path: "World_Name/灵_灵修/00世40_灵修四阶铭刻能力_Settings.md",
+            enc: "00世40"
+          }
+        ]
+      },
+{
+        name: "📁 脉_脉修/",
+        type: "folder",
+        children: [
+{
+            name: "脉_Index.md",
+            type: "file",
+            path: "World_Name/脉_脉修/脉_Index.md"
+          },
+{
+            name: "00世07_脉修体系_Settings.md",
+            type: "file",
+            path: "World_Name/脉_脉修/00世07_脉修体系_Settings.md",
+            enc: "00世07"
+          },
+{
+            name: "00世41_协脉阵意志统一机制_Settings.md",
+            type: "file",
+            path: "World_Name/脉_脉修/00世41_协脉阵意志统一机制_Settings.md",
+            enc: "00世41"
+          },
+{
+            name: "00世42_灵兽人类共鸣契约_Settings.md",
+            type: "file",
+            path: "World_Name/脉_脉修/00世42_灵兽人类共鸣契约_Settings.md",
+            enc: "00世42"
+          }
+        ]
+      },
+{
+        name: "📁 质疑/",
+        type: "folder",
+        children: [
+{
+            name: "00_质疑_Index.md",
+            type: "file",
+            path: "World_Name/质疑/00_质疑_Index.md",
+            enc: "00"
+          },
+{
+            name: "质疑_链表.md",
+            type: "file",
+            path: "World_Name/质疑/质疑_链表.md"
+          },
+{
+            name: "00疑01_Q82-Q90_第六轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑01_Q82-Q90_第六轮质疑.md",
+            enc: "00疑01"
+          },
+{
+            name: "00疑02_Q91-Q99_第七轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑02_Q91-Q99_第七轮质疑.md",
+            enc: "00疑02"
+          },
+{
+            name: "00疑03_Q100-Q108_第八轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑03_Q100-Q108_第八轮质疑.md",
+            enc: "00疑03"
+          },
+{
+            name: "00疑04_Q109-Q117_第九轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑04_Q109-Q117_第九轮质疑.md",
+            enc: "00疑04"
+          },
+{
+            name: "00疑05_Q123-Q125_第十轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑05_Q123-Q125_第十轮质疑.md",
+            enc: "00疑05"
+          },
+{
+            name: "00疑06_Q126-Q134_第十一轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑06_Q126-Q134_第十一轮质疑.md",
+            enc: "00疑06"
+          },
+{
+            name: "00疑07_Q135-Q143_第十二轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑07_Q135-Q143_第十二轮质疑.md",
+            enc: "00疑07"
+          },
+{
+            name: "00疑08_Q144-Q158_第十三轮创新质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑08_Q144-Q158_第十三轮创新质疑.md",
+            enc: "00疑08"
+          },
+{
+            name: "00疑09_Q159-Q173_第十四轮创新质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑09_Q159-Q173_第十四轮创新质疑.md",
+            enc: "00疑09"
+          },
+{
+            name: "00疑10_Q174-Q182_第十五轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑10_Q174-Q182_第十五轮质疑.md",
+            enc: "00疑10"
+          },
+{
+            name: "00疑11_Q183-Q191_第十六轮创新质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑11_Q183-Q191_第十六轮创新质疑.md",
+            enc: "00疑11"
+          },
+{
+            name: "00疑12_Q192-Q200_第十七轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑12_Q192-Q200_第十七轮质疑.md",
+            enc: "00疑12"
+          },
+{
+            name: "00疑14_Q222-Q230_第二十轮创新质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑14_Q222-Q230_第二十轮创新质疑.md",
+            enc: "00疑14"
+          },
+{
+            name: "00疑15_Q231-Q239_第二十一轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑15_Q231-Q239_第二十一轮质疑.md",
+            enc: "00疑15"
+          },
+{
+            name: "00疑16_Q240-Q248_第二十二轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/00疑16_Q240-Q248_第二十二轮质疑.md",
+            enc: "00疑16"
+          },
+{
+            name: "Q82-Q90_第六轮质疑.md",
+            type: "file",
+            path: "World_Name/质疑/Q82-Q90_第六轮质疑.md"
+          }
+        ]
+      },
+{
+        name: "📁 魔_灵脉/",
+        type: "folder",
+        children: [
+{
+            name: "魔_Index.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/魔_Index.md"
+          },
+{
+            name: "00世01_蚀化灵脉化_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世01_蚀化灵脉化_Settings.md",
+            enc: "00世01"
+          },
+{
+            name: "00世02_灵脉契约_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世02_灵脉契约_Settings.md",
+            enc: "00世02"
+          },
+{
+            name: "00世03_灵脉幽灵_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世03_灵脉幽灵_Settings.md",
+            enc: "00世03"
+          },
+{
+            name: "00世04_灵脉消化系统_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世04_灵脉消化系统_Settings.md",
+            enc: "00世04"
+          },
+{
+            name: "00世05_灵脉反噬机制_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世05_灵脉反噬机制_Settings.md",
+            enc: "00世05"
+          },
+{
+            name: "00世08_灵兽体系_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世08_灵兽体系_Settings.md",
+            enc: "00世08"
+          },
+{
+            name: "00世15_灵气经济_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世15_灵气经济_Settings.md",
+            enc: "00世15"
+          },
+{
+            name: "00世16_碎渣灵气_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世16_碎渣灵气_Settings.md",
+            enc: "00世16"
+          },
+{
+            name: "00世17_灵脉系统矛盾_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世17_灵脉系统矛盾_Settings.md",
+            enc: "00世17"
+          },
+{
+            name: "00世18_灵气通胀_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世18_灵气通胀_Settings.md",
+            enc: "00世18"
+          },
+{
+            name: "00世19_蚀化麻醉机制_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世19_蚀化麻醉机制_Settings.md",
+            enc: "00世19"
+          },
+{
+            name: "00世20_灵脉系统矛盾终局_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世20_灵脉系统矛盾终局_Settings.md",
+            enc: "00世20"
+          },
+{
+            name: "00世21_灵脉三重进食系统_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世21_灵脉三重进食系统_Settings.md",
+            enc: "00世21"
+          },
+{
+            name: "00世27_灵脉热能_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世27_灵脉热能_Settings.md",
+            enc: "00世27"
+          },
+{
+            name: "00世32_灵骨合金反噬防护_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世32_灵骨合金反噬防护_Settings.md",
+            enc: "00世32"
+          },
+{
+            name: "00世33_地脉菌与灵气生态系统_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世33_地脉菌与灵气生态系统_Settings.md",
+            enc: "00世33"
+          },
+{
+            name: "00世36_矿坑地质褶皱_Settings.md",
+            type: "file",
+            path: "World_Name/魔_灵脉/00世36_矿坑地质褶皱_Settings.md",
+            enc: "00世36"
+          }
+        ]
+      },
+{
+        name: "📁 灵感库/",
+        type: "folder",
+        children: [
+{
+            name: "灵感库_Index.md",
+            type: "file",
+            path: "灵感库/灵感库_Index.md"
+          },
+{
+            name: "00_世界冲突.md",
+            type: "file",
+            path: "灵感库/00_世界冲突.md",
+            enc: "00"
+          },
+{
+            name: "00_人物冲突.md",
+            type: "file",
+            path: "灵感库/00_人物冲突.md",
+            enc: "00"
+          },
+{
+            name: "00_地区冲突.md",
+            type: "file",
+            path: "灵感库/00_地区冲突.md",
+            enc: "00"
+          },
+{
+            name: "00_种族冲突.md",
+            type: "file",
+            path: "灵感库/00_种族冲突.md",
+            enc: "00"
+          },
+{
+            name: "00_能力冲突.md",
+            type: "file",
+            path: "灵感库/00_能力冲突.md",
+            enc: "00"
+          }
+        ]
+      },
+{
+        name: "📁 材料库/",
+        type: "folder",
+        children: [
+{
+            name: "材料库_Index.md",
+            type: "file",
+            path: "材料库/材料库_Index.md"
+          },
+{
+            name: "📁 Materials/",
+            type: "folder",
+            children: [
+{
+                name: "Materials_Index.md",
+                type: "file",
+                path: "材料库/Materials/Materials_Index.md"
+              },
+{
+                name: "02_灵骨_Settings.md",
+                type: "file",
+                path: "材料库/Materials/02_灵骨_Settings.md",
+                enc: "02"
+              },
+{
+                name: "03_共振矿_Settings.md",
+                type: "file",
+                path: "材料库/Materials/03_共振矿_Settings.md",
+                enc: "03"
+              },
+{
+                name: "04_灵骨合金_Settings.md",
+                type: "file",
+                path: "材料库/Materials/04_灵骨合金_Settings.md",
+                enc: "04"
+              }
+            ]
+          }
+        ]
+      },
+{
+        name: "📁 日志/",
+        type: "folder",
+        open: true,
+        children: [
+{
+            name: "工作日志.md",
+            type: "file",
+            path: "日志/工作日志.md"
+          }
+        ]
+      },
+{
+        name: "00_世界编码系统.md",
+        type: "file",
+        path: "00_世界编码系统.md"
+      },
+{
+        name: "00_世界工程结构.md",
+        type: "file",
+        path: "00_世界工程结构.md"
+      },
+{
+        name: "00_文件管理Skill.md",
+        type: "file",
+        path: "00_文件管理Skill.md"
+      },
+{
+        name: "00_查询脚本_需求规格.md",
+        type: "file",
+        path: "00_查询脚本_需求规格.md"
+      },
+{
+        name: "📄 给创客.txt",
+        type: "file",
+        path: "给创客.txt"
+      },
+{
+        name: "逻辑解读.md",
+        type: "file",
+        path: "逻辑解读.md"
+      },
+{
+        name: "📄 模板.txt",
+        type: "file",
+        path: "模板.txt"
+      }
+    ]
+  };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function buildTreeHTML(node, depth) {
+  depth = depth || 0;
+  var html = '';
+  if (node.type === 'folder') {
+    var folderId = 'f_' + Math.random().toString(36).substr(2, 8);
+    var isOpen = node.open ? ' open' : '';
+    var icon = node.name.match(/📁|🌏/) ? '' : '📁 ';
+    var displayName = node.name.replace(/^[📁🌏]\s*/, '');
+    html += '<div class="tree-item folder" style="--depth:' + depth + '" onclick="toggleFolder(\'' + folderId + '\', this)">' + icon + displayName + '</div>';
+    html += '<div class="tree-folder-content' + isOpen + '" id="' + folderId + '">';
+    if (node.children) {
+      node.children.forEach(function(c) { html += buildTreeHTML(c, depth + 1); });
+    }
+    html += '</div>';
+  } else {
+    var icon = node.secret ? '🔒' : '📄';
+    var cls = node.secret ? ' secret' : '';
+    if (!node.path) { icon = '⬜'; cls = ' secret'; }
+    var encSpan = node.enc ? '<span class="enc">[' + node.enc + ']</span>' : '';
+    html += '<div class="tree-item' + cls + '" data-path="' + (node.path||'') + '" style="--depth:' + depth + '" onclick="loadFile(\'' + (node.path||'') + '\', this)">' + icon + ' ' + encSpan + node.name + '</div>';
+  }
+  return html;
+}
+
+function toggleFolder(id, el) {
+  var content = document.getElementById(id);
+  content.classList.toggle('open');
+}
+
+var currentPath = null;
+var fileCache = {};
+
+async function loadFile(path, el) {
+  if (!path) return;
+  document.querySelectorAll('.tree-item.active').forEach(function(e) { e.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  currentPath = path;
+  var content = document.getElementById('content');
+  if (fileCache[path]) { renderMd(fileCache[path], content); return; }
+  content.innerHTML = '<p class="loading">加载中...</p>';
+  try {
+    var resp = await fetch(BASE + path + '?t=' + Date.now());
+    if (!resp.ok) throw new Error('404');
+    var text = await resp.text();
+    fileCache[path] = text;
+    renderMd(text, content);
+  } catch (e) {
+    content.innerHTML = '<p style="color:#e94560">❌ 加载失败: ' + path + '</p>';
+  }
+}
+
+function renderMd(text, container) {
+  container.innerHTML = marked.parse(text);
+  container.querySelectorAll('a').forEach(function(a) {
+    var href = a.getAttribute('href');
+    if (!href || href.startsWith('http') || href.startsWith('#')) return;
+    a.addEventListener('click', function(e) {
+      e.preventDefault();
+      var resolved = decodeURIComponent(href).replace(/^\//, '');
+      if (!resolved.includes('/') && currentPath) {
+        var dir = currentPath.substring(0, currentPath.lastIndexOf('/'));
+        resolved = dir + '/' + resolved;
+      }
+      if (resolved.endsWith('/')) resolved = resolved + 'Index.md';
+      var item = document.querySelector('.tree-item[data-path="' + resolved + '"]');
+      if (item) { item.click(); } else { loadFile(resolved); }
+    });
+  });
+}
+
+function refreshCurrent() {
+  if (currentPath) { delete fileCache[currentPath]; loadFile(currentPath); }
+}
+
+document.getElementById('tree').innerHTML = buildTreeHTML(fileTree, 0);
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'r' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); refreshCurrent(); }
+});
+</script>
+</body>
+</html>
